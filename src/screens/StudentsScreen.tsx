@@ -15,7 +15,7 @@ import { COLORS, FONT_SIZES, SPACING } from '../constants/theme';
 type Props = TabScreenProps<'Students'>;
 
 export default function StudentsScreen({ navigation }: Props) {
-  const { students, isLoading, error, deleteStudent } = useLibrary();
+  const { students, isLoading, error, deleteStudent, getActiveLoans } = useLibrary();
   const [query, setQuery] = useState('');
 
   // Önce aramaya göre süz, sonra kalanları bölümlerine göre grupla
@@ -32,6 +32,11 @@ export default function StudentsScreen({ navigation }: Props) {
 
   // Silmeden önce onay soruyoruz
   const confirmDelete = (student: Student) => {
+    const activeCount = getActiveLoans({ studentId: student.id }).length;
+    if (activeCount > 0) {
+      Alert.alert('Silinemez', `Bu öğrencide iade edilmemiş ${activeCount} kitap var. Önce iade alın.`);
+      return;
+    }
     Alert.alert(
       'Öğrenciyi sil',
       `${student.firstName} ${student.lastName} silinsin mi?`,

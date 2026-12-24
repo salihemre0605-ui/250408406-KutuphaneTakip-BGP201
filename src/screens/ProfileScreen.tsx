@@ -3,25 +3,29 @@ import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { useLibrary } from '../context/LibraryContext';
 import { getErrorMessage } from '../services/errors';
+import { isOverdue } from '../utils/date';
 import CustomButton from '../components/CustomButton';
 import { COLORS, FONT_SIZES, RADIUS, SPACING } from '../constants/theme';
 
 // Kütüphanenin genel özeti, giriş yapan görevli ve çıkış butonu
 export default function ProfileScreen() {
   const { user, logout } = useAuth();
-  const { books, students, isLoading, loadSampleData } = useLibrary();
+  const { books, students, isLoading, loadSampleData, getActiveLoans } = useLibrary();
   const [isSeeding, setIsSeeding] = useState(false);
 
   // reduce: dizideki tüm kitapların adetlerini tek bir sayıda toplar
   const totalCopies = books.reduce((sum, b) => sum + b.totalCopies, 0);
   const availableCopies = books.reduce((sum, b) => sum + b.availableCopies, 0);
-  const onLoan = totalCopies - availableCopies;
+  const activeLoans = getActiveLoans();
+  const overdueCount = activeLoans.filter((loan) => isOverdue(loan.dueDate)).length;
 
   const stats = [
     { label: 'Kayıtlı öğrenci', value: students.length },
     { label: 'Farklı kitap', value: books.length },
     { label: 'Toplam kitap adedi', value: totalCopies },
-    { label: 'Ödünçteki kitap', value: onLoan },
+    { label: 'Raftaki kitap', value: availableCopies },
+    { label: 'Ödünçteki kitap', value: activeLoans.length },
+    { label: 'Geciken kitap', value: overdueCount },
   ];
 
   // Hesap tamamen boşsa örnek veri butonu gösterilir (demo için)

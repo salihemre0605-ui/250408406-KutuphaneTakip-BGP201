@@ -9,6 +9,7 @@ import RegisterScreen from '../screens/RegisterScreen';
 import BookDetailScreen from '../screens/BookDetailScreen';
 import AddBookScreen from '../screens/AddBookScreen';
 import AddStudentScreen from '../screens/AddStudentScreen';
+import LendBookScreen from '../screens/LendBookScreen';
 import LoadingView from '../components/LoadingView';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -37,6 +38,7 @@ export default function AppNavigator() {
           <Stack.Screen name="BookDetail" component={BookDetailScreen} options={{ title: 'Kitap Detayı' }} />
           <Stack.Screen name="AddBook" component={AddBookScreen} options={{ title: 'Yeni Kitap' }} />
           <Stack.Screen name="AddStudent" component={AddStudentScreen} options={{ title: 'Yeni Öğrenci' }} />
+          <Stack.Screen name="LendBook" component={LendBookScreen} options={{ title: 'Ödünç Ver' }} />
         </>
       ) : (
         <>

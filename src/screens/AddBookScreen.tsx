@@ -13,6 +13,7 @@ import type { RootStackScreenProps } from '../navigation/types';
 import { useLibrary } from '../context/LibraryContext';
 import FormInput from '../components/FormInput';
 import CustomButton from '../components/CustomButton';
+import CoverPicker from '../components/CoverPicker';
 import { fetchBookByIsbn } from '../services/api';
 import { getErrorMessage } from '../services/errors';
 import {
@@ -136,6 +137,10 @@ export default function AddBookScreen({ navigation }: Props) {
 
         <View style={styles.divider} />
 
+        {/* Kapak: API'den geldiyse önizlenir; yoksa kamera veya galeriden eklenebilir */}
+        <Text style={styles.sectionLabel}>Kapak Fotoğrafı (isteğe bağlı)</Text>
+        <CoverPicker coverUri={coverUrl} onPicked={setCoverUrl} />
+
         <FormInput
           label="Kitap Adı"
           value={form.title}
@@ -184,5 +189,11 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
   },
   errorText: { color: COLORS.danger, fontSize: FONT_SIZES.sm },
+  sectionLabel: {
+    fontSize: FONT_SIZES.sm,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: SPACING.sm,
+  },
   divider: { height: 1, backgroundColor: COLORS.border, marginVertical: SPACING.lg },
 });

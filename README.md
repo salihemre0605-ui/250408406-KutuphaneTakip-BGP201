@@ -18,7 +18,9 @@ Kütüphane görevlisinin kitapları, öğrencileri ve ödünç verilen kitaplar
 - [x] Listelerde arama ve filtreleme (kitaplarda stok filtresi, öğrencilerde bölüme göre gruplu SectionList)
 - [x] Firebase Authentication ile kayıt / giriş / çıkış
 - [x] Firestore'da kitap ve öğrenci ekleme, listeleme, adet güncelleme ve silme
-- [ ] Ödünç verme / iade
+- [x] Ödünç verme / iade (14 gün süre, gecikme takibi, Firestore transaction ile stok güncelleme)
+- [x] Kamera veya galeriden kitap kapağı fotoğrafı ekleme, izin yönetimi (expo-image-picker)
+- [x] Yükleniyor, hata ve boş liste durumları
 
 ## Kullanılan Kütüphaneler ve API'ler
 
@@ -26,6 +28,7 @@ Kütüphane görevlisinin kitapları, öğrencileri ve ödünç verilen kitaplar
 - React Navigation (native-stack, bottom-tabs)
 - @expo/vector-icons
 - Firebase JS SDK (Authentication + Cloud Firestore), @react-native-async-storage/async-storage
+- expo-image-picker, expo-image-manipulator (kapak fotoğrafı)
 - [Open Library Books API](https://openlibrary.org/dev/docs/api/books) ve Covers API (anahtar gerektirmez)
 
 ## Kurulum ve Çalıştırma
@@ -51,6 +54,7 @@ Kütüphane görevlisinin kitapları, öğrencileri ve ödünç verilen kitaplar
 ```
 users/{uid}/books/{kitapId}       -> isbn, title, author, totalCopies, availableCopies, createdAt
 users/{uid}/students/{ogrenciId}  -> firstName, lastName, studentNo, department, email, createdAt
+users/{uid}/loans/{oduncId}       -> bookId, studentId, bookTitle, studentName, studentNo, loanDate, dueDate, returnedAt
 ```
 
 Her görevli yalnızca kendi verisini görür (Firestore kuralları ile).

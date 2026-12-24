@@ -20,6 +20,15 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Kitap kapağı seçmek için galerinize erişim izni gerekiyor.",
+          "cameraPermission": "Kitap kapağının fotoğrafını çekmek için kamera izni gerekiyor."
+        }
+      ]
+    ]
   }
 }

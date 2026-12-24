@@ -5,15 +5,17 @@ import { COLORS, FONT_SIZES, RADIUS, SPACING } from '../constants/theme';
 
 interface StudentCardProps {
   student: Student;
+  onPress?: () => void; // karta dokununca (ör. ödünç verirken öğrenci seçmek)
   onLongPress?: () => void; // karta basılı tutunca (silme için)
 }
 
-export default function StudentCard({ student, onLongPress }: StudentCardProps) {
+export default function StudentCard({ student, onPress, onLongPress }: StudentCardProps) {
   // Ad ve soyadın baş harfleri: "Ayşe Yılmaz" -> "AY"
   const initials = `${student.firstName[0] ?? ''}${student.lastName[0] ?? ''}`;
 
   return (
     <Pressable
+      onPress={onPress}
       onLongPress={onLongPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >

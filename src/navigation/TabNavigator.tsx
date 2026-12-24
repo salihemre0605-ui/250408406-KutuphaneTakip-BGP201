@@ -5,6 +5,7 @@ import type { TabParamList } from './types';
 import { COLORS } from '../constants/theme';
 import BooksScreen from '../screens/BooksScreen';
 import StudentsScreen from '../screens/StudentsScreen';
+import LoansScreen from '../screens/LoansScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -15,6 +16,7 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 const TAB_ICONS: Record<keyof TabParamList, { active: IconName; inactive: IconName }> = {
   Books: { active: 'book', inactive: 'book-outline' },
   Students: { active: 'people', inactive: 'people-outline' },
+  Loans: { active: 'swap-horizontal', inactive: 'swap-horizontal-outline' },
   Profile: { active: 'stats-chart', inactive: 'stats-chart-outline' },
 };
 
@@ -36,6 +38,7 @@ export default function TabNavigator() {
     >
       <Tab.Screen name="Books" component={BooksScreen} options={{ title: 'Kitaplar' }} />
       <Tab.Screen name="Students" component={StudentsScreen} options={{ title: 'Öğrenciler' }} />
+      <Tab.Screen name="Loans" component={LoansScreen} options={{ title: 'Ödünçler' }} />
       <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: 'Özet' }} />
     </Tab.Navigator>
   );

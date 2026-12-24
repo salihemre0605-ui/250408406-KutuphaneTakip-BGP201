@@ -22,6 +22,20 @@ export interface Student {
   createdAt: number;
 }
 
+// Ödünç kaydı. Kitap ve öğrenci adını da saklıyoruz; böylece liste ekranı
+// her kayıt için ayrıca kitabı/öğrenciyi aramak zorunda kalmaz.
+export interface Loan {
+  id: string;
+  bookId: string;
+  studentId: string;
+  bookTitle: string;
+  studentName: string;
+  studentNo: string;
+  loanDate: number; // verildiği zaman (milisaniye)
+  dueDate: number; // son teslim zamanı
+  returnedAt: number | null; // iade edilmediyse null
+}
+
 // Formdan gelen yeni kayıt: id'yi Firestore, createdAt'i servis üretir.
 export type NewBook = Omit<Book, 'id' | 'availableCopies' | 'createdAt'>;
 export type NewStudent = Omit<Student, 'id' | 'createdAt'>;

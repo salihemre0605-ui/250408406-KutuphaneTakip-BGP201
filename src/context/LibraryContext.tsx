@@ -1,8 +1,12 @@
 import React, { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { Book, NewBook, NewStudent, Student } from '../types';
+import type { Book, Loan, NewBook, NewStudent, Student } from '../types';
 import { useAuth } from './AuthContext';
 import {
   changeBookCopies,
+  changeBookCover,
+  lendBook as lendBookInDb,
+  returnBook as returnBookInDb,
+  subscribeToLoans,
   createBook,
   createStudent,
   removeBook,
@@ -16,6 +20,7 @@ import {
 interface LibraryContextValue {
   books: Book[];
   students: Student[];
+  loans: Loan[];
   isLoading: boolean; // Firestore'dan ilk veri bekleniyor mu
   error: string | null;
   addBook: (book: NewBook) => Promise<void>;
@@ -23,9 +28,13 @@ interface LibraryContextValue {
   deleteBook: (bookId: string) => Promise<void>;
   deleteStudent: (studentId: string) => Promise<void>;
   updateBookCopies: (bookId: string, totalCopies: number, availableCopies: number) => Promise<void>;
+  updateBookCover: (bookId: string, coverUrl: string) => Promise<void>;
+  lendBook: (bookId: string, student: Student) => Promise<void>;
+  returnBook: (loanId: string) => Promise<void>;
   loadSampleData: () => Promise<void>;
   getBookById: (id: string) => Book | undefined;
   isStudentNoTaken: (studentNo: string) => boolean;
+  getActiveLoans: (filter?: { bookId?: string; studentId?: string }) => Loan[];
 }
 
 const LibraryContext = createContext<LibraryContextValue | undefined>(undefined);
@@ -34,6 +43,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [books, setBooks] = useState<Book[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
+  const [loans, setLoans] = useState<Loan[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,6 +52,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     if (!user) {
       setBooks([]);
       setStudents([]);
+      setLoans([]);
       setIsLoading(false);
       return;
     }
@@ -49,11 +60,12 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     setIsLoading(true);
     setError(null);
 
-    // İki koleksiyonun da ilk verisi gelince "yükleniyor" durumunu kapatıyoruz
+    // Üç koleksiyonun da ilk verisi gelince "yükleniyor" durumunu kapatıyoruz
     let booksLoaded = false;
     let studentsLoaded = false;
+    let loansLoaded = false;
     const finishLoading = () => {
-      if (booksLoaded && studentsLoaded) setIsLoading(false);
+      if (booksLoaded && studentsLoaded && loansLoaded) setIsLoading(false);
     };
     const handleError = (message: string) => {
       setError(message);
@@ -79,10 +91,21 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       handleError,
     );
 
+    const unsubscribeLoans = subscribeToLoans(
+      user.uid,
+      (data) => {
+        setLoans(data);
+        loansLoaded = true;
+        finishLoading();
+      },
+      handleError,
+    );
+
     // Çıkış yapılınca eski kullanıcının dinlemeleri kapatılır
     return () => {
       unsubscribeBooks();
       unsubscribeStudents();
+      unsubscribeLoans();
     };
   }, [user]);
 
@@ -97,6 +120,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const value: LibraryContextValue = {
     books,
     students,
+    loans,
     isLoading,
     error,
     addBook: (book) => createBook(requireUid(), book),
@@ -105,9 +129,20 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     deleteStudent: (studentId) => removeStudent(requireUid(), studentId),
     updateBookCopies: (bookId, total, available) =>
       changeBookCopies(requireUid(), bookId, total, available),
+    updateBookCover: (bookId, coverUrl) => changeBookCover(requireUid(), bookId, coverUrl),
+    lendBook: (bookId, student) => lendBookInDb(requireUid(), bookId, student),
+    returnBook: (loanId) => returnBookInDb(requireUid(), loanId),
     loadSampleData: () => seedSampleData(requireUid()),
     getBookById: (id) => books.find((b) => b.id === id),
     isStudentNoTaken: (studentNo) => students.some((s) => s.studentNo === studentNo),
+    // İade edilmemiş ödünçler; istenirse belirli bir kitap veya öğrenci için
+    getActiveLoans: (filter = {}) =>
+      loans.filter(
+        (loan) =>
+          loan.returnedAt === null &&
+          (!filter.bookId || loan.bookId === filter.bookId) &&
+          (!filter.studentId || loan.studentId === filter.studentId),
+      ),
   };
 
   return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>;

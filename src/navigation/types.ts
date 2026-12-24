@@ -6,6 +6,7 @@ import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 export type TabParamList = {
   Books: undefined;
   Students: undefined;
+  Loans: undefined;
   Profile: undefined;
 };
 
@@ -19,6 +20,7 @@ export type RootStackParamList = {
   BookDetail: { bookId: string }; // hangi kitabın açılacağını id ile gönderiyoruz
   AddBook: undefined;
   AddStudent: undefined;
+  LendBook: { bookId: string }; // hangi kitabın ödünç verileceği
 };
 
 // Stack ekranlarının props tipi

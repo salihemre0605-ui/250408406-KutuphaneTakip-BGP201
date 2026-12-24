@@ -6,6 +6,8 @@ import { getCoverUrl } from '../services/api';
 import { getErrorMessage } from '../services/errors';
 import EmptyState from '../components/EmptyState';
 import CustomButton from '../components/CustomButton';
+import CoverPicker from '../components/CoverPicker';
+import { daysUntil, formatDate } from '../utils/date';
 import { COLORS, FONT_SIZES, RADIUS, SPACING } from '../constants/theme';
 
 type Props = RootStackScreenProps<'BookDetail'>;
@@ -13,7 +15,8 @@ type Props = RootStackScreenProps<'BookDetail'>;
 export default function BookDetailScreen({ route, navigation }: Props) {
   // Önceki ekrandan gönderilen bookId parametresini alıyoruz
   const { bookId } = route.params;
-  const { getBookById, updateBookCopies, deleteBook } = useLibrary();
+  const { getBookById, updateBookCopies, updateBookCover, deleteBook, getActiveLoans } =
+    useLibrary();
   const book = getBookById(bookId);
   const [coverFailed, setCoverFailed] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -21,6 +24,9 @@ export default function BookDetailScreen({ route, navigation }: Props) {
   if (!book) {
     return <EmptyState message="Kitap bulunamadı." />;
   }
+
+  // Bu kitabı şu an kimler ödünç almış
+  const activeLoans = getActiveLoans({ bookId: book.id });
 
   // API'den kapak geldiyse onu, gelmediyse ISBN'den üretilen adresi kullan
   const coverUri = book.coverUrl ?? getCoverUrl(book.isbn);
@@ -44,8 +50,23 @@ export default function BookDetailScreen({ route, navigation }: Props) {
     }
   };
 
+  // ---- KAPAK GÜNCELLEME (kamera / galeri) ----
+  const handleCoverPicked = async (dataUri: string) => {
+    try {
+      await updateBookCover(book.id, dataUri);
+      setCoverFailed(false); // yeni kapak geldi, yer tutucuyu kaldır
+    } catch (error) {
+      Alert.alert('Kapak kaydedilemedi', getErrorMessage(error));
+    }
+  };
+
   // ---- SİLME ----
   const confirmDelete = () => {
+    // Ödünçteki kitap silinirse kimde olduğu bilgisi kaybolur; önce iade alınmalı
+    if (activeLoans.length > 0) {
+      Alert.alert('Silinemez', 'Bu kitabın ödünçte olan kopyaları var. Önce iade alın.');
+      return;
+    }
     Alert.alert('Kitabı sil', `"${book.title}" silinsin mi?`, [
       { text: 'Vazgeç', style: 'cancel' },
       {
@@ -91,6 +112,33 @@ export default function BookDetailScreen({ route, navigation }: Props) {
         ))}
       </View>
 
+      <View style={styles.lendWrapper}>
+        <CustomButton
+          title={book.availableCopies > 0 ? 'Ödünç Ver' : 'Rafta kitap kalmadı'}
+          onPress={() => navigation.navigate('LendBook', { bookId: book.id })}
+          disabled={book.availableCopies === 0}
+        />
+      </View>
+
+      <Text style={styles.sectionTitle}>Kimlerde? ({activeLoans.length})</Text>
+      {activeLoans.length === 0 ? (
+        <Text style={styles.muted}>Bu kitap şu an kimsede değil.</Text>
+      ) : (
+        <View style={styles.card}>
+          {activeLoans.map((loan) => {
+            const days = daysUntil(loan.dueDate);
+            return (
+              <View key={loan.id} style={styles.row}>
+                <Text style={styles.value}>{loan.studentName}</Text>
+                <Text style={[styles.label, days < 0 && styles.overdue]}>
+                  {days < 0 ? `${-days} gün gecikti` : `Son teslim ${formatDate(loan.dueDate)}`}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
+      )}
+
       <Text style={styles.sectionTitle}>Adet güncelle</Text>
       <View style={styles.buttonRow}>
         <View style={styles.buttonCell}>
@@ -110,6 +158,9 @@ export default function BookDetailScreen({ route, navigation }: Props) {
           />
         </View>
       </View>
+
+      <Text style={styles.sectionTitle}>Kapağı değiştir</Text>
+      <CoverPicker coverUri={book.coverUrl} onPicked={handleCoverPicked} showPreview={false} />
 
       <View style={styles.deleteWrapper}>
         <CustomButton title="Kitabı Sil" variant="danger" onPress={confirmDelete} />
@@ -157,5 +208,8 @@ const styles = StyleSheet.create({
   },
   buttonRow: { flexDirection: 'row', marginHorizontal: -SPACING.xs },
   buttonCell: { flex: 1, marginHorizontal: SPACING.xs },
-  deleteWrapper: { marginTop: SPACING.lg },
+  deleteWrapper: { marginTop: SPACING.sm },
+  lendWrapper: { marginTop: SPACING.lg },
+  muted: { fontSize: FONT_SIZES.sm, color: COLORS.textMuted },
+  overdue: { color: COLORS.danger, fontWeight: '700' },
 });
