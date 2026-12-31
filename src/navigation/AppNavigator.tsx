@@ -27,6 +27,8 @@ export default function AppNavigator() {
       screenOptions={{
         headerStyle: { backgroundColor: COLORS.primary },
         headerTintColor: COLORS.white,
+        // Geri butonunda sadece ok görünsün ("MainTabs" yazısı çıkmasın)
+        headerBackButtonDisplayMode: 'minimal',
       }}
     >
       {/* Giriş durumuna göre farklı ekran grupları gösteriyoruz.
